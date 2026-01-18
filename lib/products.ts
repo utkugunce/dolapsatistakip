@@ -17,16 +17,21 @@ const COLLECTION_NAME = "products";
 
 export async function addProduct(product: Omit<Product, "id" | "createdAt">, imageFile?: File) {
     try {
+        console.log("addProduct started", product);
         let imageUrls: string[] = [];
 
         // Upload image if exists
         if (imageFile) {
+            console.log("Uploading image...", imageFile.name);
             const storageRef = ref(storage, `products/${Date.now()}_${imageFile.name}`);
             const snapshot = await uploadBytes(storageRef, imageFile);
+            console.log("Image uploaded, getting URL...");
             const downloadURL = await getDownloadURL(snapshot.ref);
+            console.log("Image URL:", downloadURL);
             imageUrls.push(downloadURL);
         }
 
+        console.log("Adding document to Firestore...");
         const docRef = await addDoc(collection(db, COLLECTION_NAME), {
             ...product,
             images: imageUrls,
@@ -34,6 +39,7 @@ export async function addProduct(product: Omit<Product, "id" | "createdAt">, ima
             listingDate: serverTimestamp(),
         });
 
+        console.log("Product added with ID:", docRef.id);
         return docRef.id;
     } catch (error) {
         console.error("Error adding product: ", error);

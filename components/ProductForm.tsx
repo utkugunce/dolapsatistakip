@@ -143,7 +143,7 @@ export default function ProductForm({ initialData, onSubmit, isLoading }: Produc
                         required
                         value={formData.title}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900"
                         placeholder="Örn: Zara Kareli Gömlek"
                     />
                 </div>
@@ -156,7 +156,7 @@ export default function ProductForm({ initialData, onSubmit, isLoading }: Produc
                         name="category"
                         value={formData.category}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900"
                     >
                         {CATEGORIES.map((cat) => (
                             <option key={cat} value={cat}>{cat}</option>
@@ -173,7 +173,7 @@ export default function ProductForm({ initialData, onSubmit, isLoading }: Produc
                         name="brand"
                         value={formData.brand}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900"
                         placeholder="Örn: Zara, H&M"
                     />
                 </div>
@@ -187,7 +187,7 @@ export default function ProductForm({ initialData, onSubmit, isLoading }: Produc
                         name="size"
                         value={formData.size}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900"
                         placeholder="Örn: M, 38, Standart"
                     />
                 </div>
@@ -204,7 +204,7 @@ export default function ProductForm({ initialData, onSubmit, isLoading }: Produc
                         step="0.01"
                         value={formData.purchasePrice}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900"
                         placeholder="0"
                     />
                 </div>
@@ -217,7 +217,7 @@ export default function ProductForm({ initialData, onSubmit, isLoading }: Produc
                         name="platform"
                         value={formData.platform}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900"
                     >
                         {PLATFORMS.map((plat) => (
                             <option key={plat} value={plat}>{plat}</option>
@@ -250,7 +250,7 @@ export default function ProductForm({ initialData, onSubmit, isLoading }: Produc
                     rows={4}
                     value={formData.description}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-gray-900"
                     placeholder="Ürün detayları, durumu, kusurları vb."
                 />
                 <p className="text-xs text-gray-400 mt-1 text-right">

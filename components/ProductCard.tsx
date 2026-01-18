@@ -1,12 +1,13 @@
 "use client";
 
 import { Product } from "@/types";
-import { Edit, Tag, Trash2 } from "lucide-react";
+import { Edit, Tag, Trash2, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
 import { useState } from "react";
 import SaleModal from "./SaleModal";
+import VirtualTryOn from "./VirtualTryOn";
 import { markProductAsSold } from "@/lib/products";
 import { useRouter } from "next/navigation";
 
@@ -17,6 +18,7 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
     const router = useRouter();
     const [isSaleModalOpen, setIsSaleModalOpen] = useState(false);
+    const [isTryOnOpen, setIsTryOnOpen] = useState(false);
 
     const handleSaleConfirm = async (saleData: any) => {
         if (product.id) {
@@ -59,6 +61,16 @@ export default function ProductCard({ product }: ProductCardProps) {
                         {statusLabels[product.status]}
                     </span>
                 </div>
+                {/* Virtual Try-On Button */}
+                {product.images && product.images.length > 0 && (
+                    <button
+                        onClick={() => setIsTryOnOpen(true)}
+                        className="absolute bottom-2 right-2 p-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hover:from-purple-700 hover:to-pink-700"
+                        title="Mankende Görüntüle"
+                    >
+                        <Sparkles size={16} />
+                    </button>
+                )}
             </div>
 
             {/* Content Area */}
@@ -115,6 +127,15 @@ export default function ProductCard({ product }: ProductCardProps) {
                 onClose={() => setIsSaleModalOpen(false)}
                 onConfirm={handleSaleConfirm}
             />
+
+            {product.images && product.images.length > 0 && (
+                <VirtualTryOn
+                    isOpen={isTryOnOpen}
+                    onClose={() => setIsTryOnOpen(false)}
+                    productImage={product.images[0]}
+                    productTitle={product.title}
+                />
+            )}
         </div>
     );
 }
