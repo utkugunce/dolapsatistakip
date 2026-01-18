@@ -61,7 +61,7 @@ export default function VirtualTryOn({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="bg-white rounded-2xl shadow-2xl w-[95%] sm:w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
                 {/* ... Header ... */}
 
                 {/* Content */}

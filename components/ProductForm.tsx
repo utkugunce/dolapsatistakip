@@ -181,13 +181,13 @@ export default function ProductForm({ initialData, onSubmit, isLoading }: Produc
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <form onSubmit={handleSubmit} className="space-y-6 bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
 
             {/* Image Upload */}
             <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Ürün Fotoğrafı</label>
                 <div className="flex flex-col gap-4">
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                         <div className="relative w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center hover:border-indigo-500 transition-colors bg-gray-50 overflow-hidden group">
                             {previewUrl ? (
                                 <>
