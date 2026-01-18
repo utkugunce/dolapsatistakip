@@ -20,16 +20,51 @@ export async function POST(req: Request) {
             );
         }
 
-        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+        const model = genAI.getGenerativeModel({
+            model: "gemini-2.5-pro",
+            tools: [{ googleSearch: {} }]
+        });
 
-        let prompt = `Sen profesyonel bir ikinci el satış asistanısın. Aşağıdaki bilgilere ve (varsa) görsel içeriğine dayanarak, Dolap/Gardrops gibi uygulamalarda hızlı satış getirecek, SEO uyumlu, emojili ve dikkat çekici bir ürün açıklaması yaz.
+        let prompt = "";
+        const isAutoFill = image && !title;
+
+        if (isAutoFill) {
+            prompt = `Sen ikinci el kıyafet satan gerçek bir kullanıcısın. Bu görseldeki ürünü satışa koyacaksın.
+            Web araması aracını kullanarak bu görseldeki ürünün tam marka ve modelini bulmaya çalış.
+            
+            Aşağıdaki JSON formatında verileri çıkar.
+            
+            ÖNEMLİ KURALLAR:
+            1. Asla emoji kullanma.
+            2. "Harika", "eşsiz", "muhteşem" gibi abartılı pazarlama dillerinden kaçın.
+            3. Sanki arkadaşına anlatır gibi samimi ve net konuş.
+            4. Sadece gerçekte gördüğün özellikleri yaz.
+            
+            Format:
+            {
+                "title": "Ürünü net tanımlayan kısa başlık (Marka + Renk + Model)",
+                "description": "Kısa ve öz açıklama. Durumu (yeni/az kullanılmış), bedeni ve kumaş hissini belirt. (Örn: Dolapta bekliyordu, hiç giymedim. Kumaşı yumuşak terletmez.)",
+                "brand": "Tahmini marka (logodan veya tarzdan çıkarım yap, yoksa 'Diğer')",
+                "category": "Tahmini kategori",
+                "color": "Baskın renkler",
+                "material": "Tahmini materyal"
+            }
+            
+            Sadece geçerli bir JSON objesi döndür. Markdown bloğu kullanma.`;
+        } else {
+            prompt = `Sen ikinci el kıyafet satan gerçek bir kullanıcısın. Aşağıdaki bilgilere ve (varsa) görsel içeriğine dayanarak, Dolap/Gardrops için samimi ve doğal bir ürün açıklaması yaz.
     
-    Ürün Bilgileri:
-    Marka: ${brand}
-    Kategori: ${category}
-    Başlık: ${title}
-    
-    Açıklama samimi, dürüst ve satışı teşvik edici olsun. Ürünün harika özelliklerini vurgula. Eğer görsel sağlanmadıysa sadece metin bilgilerini kullan. Görsel varsa, görseldeki detayları (renk, desen, durum) da açıklamaya ekle.`;
+            Ürün Bilgileri:
+            Marka: ${brand}
+            Kategori: ${category}
+            Başlık: ${title}
+            
+            KURALLAR:
+            1. ASLA EMOJİ KULLANMA.
+            2. Robot gibi değil, insan gibi konuş. "Sunuyorum", "tasarlanmıştır" gibi resmi diller kullanma.
+            3. "Dolapta duruyordu", "Bedeni olmadı", "Bir kere giydim" gibi gerçekçi ifadeler kullan.
+            4. Kısa ve öz olsun.`;
+        }
 
         let result;
         console.log("Calling Gemini API...");
@@ -49,10 +84,22 @@ export async function POST(req: Request) {
         }
 
         console.log("Gemini API response received");
-        const description = result.response.text();
-        console.log("Generated description length:", description.length);
+        const textResponse = result.response.text();
 
-        return NextResponse.json({ description });
+        if (isAutoFill) {
+            try {
+                // Clean up markdown code blocks if present
+                const cleanJson = textResponse.replace(/```json/g, '').replace(/```/g, '').trim();
+                const jsonResponse = JSON.parse(cleanJson);
+                return NextResponse.json(jsonResponse);
+            } catch (e) {
+                console.error("JSON Parse Error:", e);
+                // Fallback to text if JSON fails
+                return NextResponse.json({ description: textResponse });
+            }
+        }
+
+        return NextResponse.json({ description: textResponse });
     } catch (error: any) {
         console.error("AI Generation Error:", error);
         console.error("Error message:", error.message);

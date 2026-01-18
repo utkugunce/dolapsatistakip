@@ -20,6 +20,7 @@ export default function VirtualTryOn({
     const [loading, setLoading] = useState(false);
     const [resultImage, setResultImage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [category, setCategory] = useState<'upper_body' | 'lower_body' | 'dresses'>('dresses');
 
     const handleTryOn = async () => {
         setLoading(true);
@@ -30,7 +31,10 @@ export default function VirtualTryOn({
             const response = await fetch('/api/virtual-tryon', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ garmentImage: productImage }),
+                body: JSON.stringify({
+                    garmentImage: productImage,
+                    category: category
+                }),
             });
 
             const data = await response.json();
@@ -58,21 +62,7 @@ export default function VirtualTryOn({
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-                {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-gray-100">
-                    <div className="flex items-center gap-2">
-                        <Sparkles className="w-5 h-5 text-purple-500" />
-                        <h2 className="text-lg font-semibold text-gray-900">
-                            AI Virtual Try-On
-                        </h2>
-                    </div>
-                    <button
-                        onClick={handleClose}
-                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                    >
-                        <X className="w-5 h-5 text-gray-500" />
-                    </button>
-                </div>
+                {/* ... Header ... */}
 
                 {/* Content */}
                 <div className="flex-1 overflow-auto p-6">
@@ -82,15 +72,32 @@ export default function VirtualTryOn({
                             <h3 className="text-sm font-medium text-gray-600 mb-3">
                                 Ürün Fotoğrafı
                             </h3>
-                            <div className="relative aspect-[3/4] bg-gray-50 rounded-xl overflow-hidden border border-gray-200">
+                            <div className="relative aspect-[3/4] bg-gray-50 rounded-xl overflow-hidden border border-gray-200 mb-4">
                                 <Image
                                     src={productImage}
                                     alt={productTitle}
                                     fill
-                                    className="object-cover"
+                                    className="object-contain" // Changed to contain to show full image
                                 />
                             </div>
+
+                            {/* Category Selector */}
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-700">Kıyafet Türü</label>
+                                <select
+                                    title="Kıyafet Türü Seçimi"
+                                    value={category}
+                                    onChange={(e) => setCategory(e.target.value as any)}
+                                    className="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                                >
+                                    <option value="upper_body">Üst Giyim (Tişört, Gömlek, Kazak)</option>
+                                    <option value="dresses">Elbise / Tüm Vücut</option>
+                                    <option value="lower_body">Alt Giyim (Pantolon, Etek)</option>
+                                </select>
+                            </div>
                         </div>
+
+                        {/* ... Result Image ... */}
 
                         {/* Result or Placeholder */}
                         <div className="flex flex-col">
@@ -102,7 +109,7 @@ export default function VirtualTryOn({
                                     <div className="flex flex-col items-center gap-3 text-purple-600">
                                         <Loader2 className="w-10 h-10 animate-spin" />
                                         <p className="text-sm font-medium">AI işliyor...</p>
-                                        <p className="text-xs text-gray-500">Bu işlem 30-60 saniye sürebilir</p>
+                                        <p className="text-xs text-gray-500">Bu işlem yaklaşık 15-30 saniye sürer</p>
                                     </div>
                                 ) : resultImage ? (
                                     <Image

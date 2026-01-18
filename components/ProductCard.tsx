@@ -1,13 +1,14 @@
 "use client";
 
 import { Product } from "@/types";
-import { Edit, Tag, Trash2, Sparkles } from "lucide-react";
+import { Edit, Tag, Trash2, Sparkles, BarChart3 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
 import { useState } from "react";
 import SaleModal from "./SaleModal";
 import VirtualTryOn from "./VirtualTryOn";
+import PriceAnalysisModal from "./PriceAnalysisModal";
 import { markProductAsSold } from "@/lib/products";
 import { useRouter } from "next/navigation";
 
@@ -19,6 +20,48 @@ export default function ProductCard({ product }: ProductCardProps) {
     const router = useRouter();
     const [isSaleModalOpen, setIsSaleModalOpen] = useState(false);
     const [isTryOnOpen, setIsTryOnOpen] = useState(false);
+
+    // Price Analysis State
+    const [showPriceAnalysis, setShowPriceAnalysis] = useState(false);
+    const [priceAnalysisData, setPriceAnalysisData] = useState<any[] | null>(null);
+    const [analyzingPrice, setAnalyzingPrice] = useState(false);
+    const [analysisError, setAnalysisError] = useState<string | null>(null);
+
+    const handlePriceAnalysis = async () => {
+        if (!product.images || product.images.length === 0) {
+            alert("Fiyat analizi için ürün görseli gereklidir.");
+            return;
+        }
+
+        setShowPriceAnalysis(true);
+        if (priceAnalysisData) return; // Don't re-fetch if already have data
+
+        try {
+            setAnalyzingPrice(true);
+            setAnalysisError(null);
+
+            const response = await fetch('/api/price-comparison', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ imageUrl: product.images[0] })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setAnalysisError(data.error || "Bir hata oluştu.");
+                return;
+            }
+
+            setPriceAnalysisData(data.matches);
+
+        } catch (error) {
+            setAnalysisError("Bağlantı hatası.");
+            console.error(error);
+        } finally {
+            setAnalyzingPrice(false);
+        }
+    };
 
     const handleSaleConfirm = async (saleData: any) => {
         if (product.id) {
@@ -38,6 +81,23 @@ export default function ProductCard({ product }: ProductCardProps) {
         'FOR_SALE': 'Satışta',
         'SOLD': 'Satıldı',
         'RESERVED': 'Rezerve',
+    };
+
+    const handleDelete = async () => {
+        if (!product.id) return;
+
+        if (window.confirm('Bu ürünü silmek istediğinize emin misiniz?')) {
+            try {
+                // Dynamic import to avoid circular dependencies if any, though here it's fine.
+                // Assuming deleteProduct is exported from @/lib/products
+                const { deleteProduct } = await import("@/lib/products");
+                await deleteProduct(product.id);
+                window.location.reload();
+            } catch (error) {
+                console.error("Delete error:", error);
+                alert("Ürün silinirken hata oluştu.");
+            }
+        }
     };
 
     return (
@@ -62,15 +122,26 @@ export default function ProductCard({ product }: ProductCardProps) {
                     </span>
                 </div>
                 {/* Virtual Try-On Button */}
-                {product.images && product.images.length > 0 && (
-                    <button
-                        onClick={() => setIsTryOnOpen(true)}
-                        className="absolute bottom-2 right-2 p-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hover:from-purple-700 hover:to-pink-700"
-                        title="Mankende Görüntüle"
-                    >
-                        <Sparkles size={16} />
-                    </button>
-                )}
+                <div className="absolute bottom-2 right-2 flex gap-2">
+                    {product.images && product.images.length > 0 && (
+                        <>
+                            <button
+                                onClick={handlePriceAnalysis}
+                                className="p-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hover:from-blue-700 hover:to-cyan-700"
+                                title="Fiyat Analizi"
+                            >
+                                <BarChart3 size={16} />
+                            </button>
+                            <button
+                                onClick={() => setIsTryOnOpen(true)}
+                                className="p-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hover:from-purple-700 hover:to-pink-700"
+                                title="Mankende Görüntüle"
+                            >
+                                <Sparkles size={16} />
+                            </button>
+                        </>
+                    )}
+                </div>
             </div>
 
             {/* Content Area */}
@@ -117,6 +188,13 @@ export default function ProductCard({ product }: ProductCardProps) {
                         >
                             <Edit size={18} />
                         </Link>
+                        <button
+                            onClick={handleDelete}
+                            className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Sil"
+                        >
+                            <Trash2 size={18} />
+                        </button>
                     </div>
                 </div>
             </div>
@@ -136,6 +214,15 @@ export default function ProductCard({ product }: ProductCardProps) {
                     productTitle={product.title}
                 />
             )}
+
+            <PriceAnalysisModal
+                isOpen={showPriceAnalysis}
+                onClose={() => setShowPriceAnalysis(false)}
+                matches={priceAnalysisData}
+                loading={analyzingPrice}
+                error={analysisError}
+                productTitle={product.title}
+            />
         </div>
     );
 }
