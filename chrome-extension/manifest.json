@@ -1,0 +1,41 @@
+{
+    "manifest_version": 3,
+    "name": "Dolap Satış Asistanı",
+    "description": "DolapSatisTakip uygulamanızdan ürün bilgilerini Dolap'a aktarın",
+    "version": "1.0.0",
+    "icons": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    },
+    "action": {
+        "default_popup": "popup/popup.html",
+        "default_icon": {
+            "16": "icons/icon16.png",
+            "48": "icons/icon48.png"
+        }
+    },
+    "permissions": [
+        "activeTab",
+        "storage"
+    ],
+    "host_permissions": [
+        "*://*.dolap.com/*"
+    ],
+    "content_scripts": [
+        {
+            "matches": [
+                "*://*.dolap.com/*"
+            ],
+            "js": [
+                "content/dolap.js"
+            ],
+            "css": [
+                "content/dolap.css"
+            ]
+        }
+    ],
+    "background": {
+        "service_worker": "background/service-worker.js"
+    }
+}
